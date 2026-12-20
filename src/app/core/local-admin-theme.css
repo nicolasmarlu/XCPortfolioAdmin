@@ -114,6 +114,49 @@
 .local-login input { background: var(--field-bg); }
 .local-login .form-error { margin: 0; color: var(--danger); }
 
+.password-field {
+  display: grid;
+  gap: 8px;
+}
+
+.password-control {
+  position: relative;
+}
+
+.password-control input {
+  padding-inline-end: 52px;
+}
+
+.password-control input::-ms-reveal {
+  display: none;
+}
+
+.password-toggle {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.password-toggle:hover {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.password-toggle svg {
+  width: 22px;
+  height: 22px;
+}
+
 .profile-admin .sidebar { background: var(--editor-bg); color: var(--ink); border-inline-end: 1px solid var(--line); }
 .profile-admin .brand small, .profile-admin .nav-list button, .profile-admin .sidebar .ghost-button { color: var(--ink); }
-.profile-admin :where(input, textarea, .content-row) { background: var(--field-bg); }
+.profile-admin :is(input, textarea, .content-row) { background: var(--field-bg); }

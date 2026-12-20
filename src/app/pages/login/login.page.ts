@@ -20,6 +20,7 @@ export class LoginPage {
   readonly localPortfolio = LOCAL_PORTFOLIO;
   readonly theme = inject(LocalAdminTheme);
   readonly error = signal('');
+  readonly passwordVisible = signal(false);
   readonly form = this.fb.nonNullable.group({
     email: [LOCAL_PORTFOLIO ? 'admin@portfolio.test' : 'nicolasmarluti18pro@outlook.com', [Validators.required, Validators.email]],
     password: ['', Validators.required],
