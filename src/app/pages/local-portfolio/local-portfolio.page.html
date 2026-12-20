@@ -1,0 +1,302 @@
+<div class="admin-stage direct-admin" [attr.data-admin-theme]="theme.value()">
+  <aside class="direct-sidebar">
+    <div class="direct-brand"><strong>XC Portfolio</strong><span>{{ localPortfolio ? 'Admin local' : 'Administración' }}</span></div>
+    <nav class="direct-pages" aria-label="Páginas">
+      <h2>Páginas</h2>
+      @for (page of catalog()?.pages ?? []; track page._id) {
+        <button type="button" [attr.aria-current]="pageId() === page._id ? 'page' : null"
+          (click)="selectPage(page._id)">{{ page.title[locale()] }}</button>
+      }
+      <a class="admin-button profile-editor-link" routerLink="/about-contact">About y Contacto</a>
+    </nav>
+    <div class="direct-sidebar-actions">
+      <button type="button" class="admin-button theme-control" [attr.aria-pressed]="theme.value() === 'dark'"
+        (click)="theme.toggle()">{{ theme.value() === 'dark' ? '☀ Tema claro' : '☾ Tema oscuro' }}</button>
+      <button type="button" class="admin-button" (click)="logout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="direct-main">
+    @if (!catalog() && !error()) {
+      <p class="local-feedback" role="status">Cargando el portafolio…</p>
+    }
+    @if (status()) { <p class="local-feedback" role="status">{{ status() }}</p> }
+    @if (error()) { <p class="local-feedback local-error" role="alert">{{ error() }}</p> }
+
+    @if (pageSettings(); as page) {
+      <header class="direct-header">
+        <h1>{{ page.title[locale()] }}</h1>
+        <div class="direct-actions">
+          <div class="direct-tabs" role="group" aria-label="Idioma del contenido">
+            <button type="button" [attr.aria-pressed]="locale() === 'es'" (click)="selectLocale('es')">ES</button>
+            <button type="button" [attr.aria-pressed]="locale() === 'en'" (click)="selectLocale('en')">EN</button>
+          </div>
+          <a class="admin-button" [href]="publicPageUrl()" target="_blank" rel="noopener">Ver en el sitio ↗</a>
+        </div>
+      </header>
+
+      <div class="direct-toolbar">
+        <nav class="direct-tabs" aria-label="Secciones">
+          @for (item of sections(); track item._id) {
+            <button type="button" [attr.aria-current]="sectionId() === item._id ? 'true' : null"
+              (click)="selectSection(item._id)">
+              {{ item.title[locale()] }}{{ item.isPublished ? '' : ' (oculta)' }}
+            </button>
+          }
+        </nav>
+        <div class="direct-actions">
+          <button type="button" class="admin-button" (click)="editPage()">Editar página</button>
+          @if (section(); as activeSection) {
+            <button type="button" class="admin-button" (click)="editSection(activeSection)">Editar sección</button>
+          }
+          <button type="button" class="admin-button" (click)="editSection()">+ Nueva sección</button>
+        </div>
+      </div>
+      <div class="direct-content" [class.direct-content--editing]="editor()">
+        <div class="direct-list">
+          @if (section(); as activeSection) {
+          @if (activeSection.kind === 'experience') {
+            <div class="direct-list">
+              <section class="admin-card" aria-labelledby="companies-title">
+                <div class="card-header">
+                  <h3 id="companies-title">Empresas <small>{{ companies().length }}</small></h3>
+                  <button type="button" class="admin-button" (click)="editCompany()">+ Nueva empresa</button>
+                </div>
+                <div class="item-list">
+                  @for (item of companies(); track item._id) {
+                    <button type="button" class="local-row" [attr.aria-pressed]="companyId() === item._id"
+                      (click)="selectCompany(item._id)">
+                      <span class="item-mark" aria-hidden="true">
+                        {{ initials(item.name) }}
+                        @if (item.logoUrl) {
+                          <img #companyLogo [src]="item.logoUrl" alt="" loading="lazy"
+                            (load)="companyLogo.classList.add('loaded-logo')" (error)="companyLogo.classList.remove('loaded-logo')">
+                        }
+                      </span>
+                      <strong>{{ item.name }}</strong><span class="row-chevron" aria-hidden="true">›</span>
+                    </button>
+                  } @empty {
+                    <p class="empty-state">Agrega una empresa para registrar sus puestos.</p>
+                  }
+                </div>
+              </section>
+
+              @if (company(); as selectedCompany) {
+                <section class="admin-card positions-panel" id="admin-positions" aria-labelledby="positions-title">
+                  <div class="card-header">
+                    <div>
+                      <p class="card-caption">{{ selectedCompany.name }}</p>
+                      <h3 id="positions-title" tabindex="-1">Puestos <small>{{ positions().length }}</small></h3>
+                    </div>
+                    <div class="admin-actions">
+                      <button type="button" class="admin-button" (click)="editCompany(selectedCompany)">Editar empresa</button>
+                      <button type="button" class="primary-button" (click)="editPosition()">+ Nuevo puesto</button>
+                    </div>
+                  </div>
+                  <div class="item-list">
+                    @for (position of positions(); track position._id) {
+                      <button type="button" class="local-row" (click)="editPosition(position._id)">
+                        <span class="local-row-text">
+                          <strong>{{ title(position.translations) || 'Puesto sin título' }}</strong>
+                          <small>{{ position.startYear }}–{{ position.endYear ?? 'actualidad' }}</small>
+                        </span>
+                        <span class="local-row-meta">
+                          @if (position.featured) { <span class="local-badge featured-badge">Destacado</span> }
+                          <span class="local-badge" [class.published-badge]="position.translations[locale()].isPublished">{{ position.translations[locale()].isPublished ? 'Publicado' : 'Borrador' }}</span>
+                          <span class="row-action" aria-hidden="true">Editar</span>
+                        </span>
+                      </button>
+                    } @empty {
+                      <p class="empty-state">Agrega el primer puesto de {{ selectedCompany.name }}.</p>
+                    }
+                  </div>
+                </section>
+              }
+            </div>
+          } @else {
+            <section class="admin-card projects-card" aria-labelledby="projects-title">
+              <div class="card-header">
+                <h3 id="projects-title">Proyectos <small>{{ projects().length }}</small></h3>
+                <button type="button" class="primary-button" (click)="editProject()">+ Nuevo proyecto</button>
+              </div>
+              <div class="item-list project-list">
+                @for (project of projects(); track project._id) {
+                  <button type="button" class="local-row project-row" (click)="editProject(project._id)"
+                    [style.--project-accent]="project.appearance?.accent" [style.--project-tint]="project.appearance?.tint">
+                    <span class="item-mark project-mark" aria-hidden="true">
+                      {{ initials(title(project.translations)) }}
+                      @if (project.logoUrl) {
+                        <img #projectLogo [src]="project.logoUrl" alt="" loading="lazy"
+                          (load)="projectLogo.classList.add('loaded-logo')" (error)="projectLogo.classList.remove('loaded-logo')">
+                      }
+                    </span>
+                    <span class="local-row-text">
+                      <strong>{{ title(project.translations) || 'Proyecto sin título' }}</strong>
+                      @if (project.translations[locale()].category) {
+                        <small>{{ project.translations[locale()].category }}</small>
+                      }
+                    </span>
+                    <span class="local-row-meta">
+                      <span class="local-badge" [class.published-badge]="project.translations[locale()].isPublished">{{ project.translations[locale()].isPublished ? 'Publicado' : 'Borrador' }}</span>
+                      <span class="row-action" aria-hidden="true">Editar</span>
+                    </span>
+                  </button>
+                } @empty {
+                  <p class="empty-state">Agrega el primer proyecto de esta sección.</p>
+                }
+              </div>
+            </section>
+          }
+        } @else {
+          <p class="empty-state admin-card">Crea una sección para añadir tus primeras fichas.</p>
+        }
+        </div>
+
+        @if (editor(); as activeEditor) {
+          <section class="admin-card direct-editor" aria-labelledby="local-editor-title">
+            <header class="card-header">
+              @switch (activeEditor) {
+                @case ('page') { <h2 id="local-editor-title" tabindex="-1">Editar página</h2> }
+                @case ('section') { <h2 id="local-editor-title" tabindex="-1">{{ editingId() ? 'Editar sección' : 'Nueva sección' }}</h2> }
+                @case ('company') { <h2 id="local-editor-title" tabindex="-1">{{ editingId() ? 'Editar empresa' : 'Nueva empresa' }}</h2> }
+                @case ('position') { <h2 id="local-editor-title" tabindex="-1">{{ editingId() ? 'Editar puesto' : 'Nuevo puesto' }}</h2> }
+                @case ('project') { <h2 id="local-editor-title" tabindex="-1">{{ editingId() ? 'Editar proyecto' : 'Nuevo proyecto' }}</h2> }
+              }
+              <button type="button" class="admin-button" (click)="requestClose()" [disabled]="isSaving()">Cerrar</button>
+            </header>
+            @switch (activeEditor) {
+            @case ('page') {
+              <form class="form-stack" [formGroup]="pageForm" (ngSubmit)="savePage()">
+                <div class="form-grid">
+                  <label><span>Nombre del menú en español</span><input maxlength="180" formControlName="titleEs" /></label>
+                  <label><span>Nombre del menú en inglés</span><input maxlength="180" formControlName="titleEn" /></label>
+                  <label><span>Texto sobre el título en español</span><input maxlength="180" formControlName="eyebrowEs" /></label>
+                  <label><span>Texto sobre el título en inglés</span><input maxlength="180" formControlName="eyebrowEn" /></label>
+                  <label><span>Título de página ES</span><input maxlength="180" formControlName="headingEs" /></label>
+                  <label><span>Título de página EN</span><input maxlength="180" formControlName="headingEn" /></label>
+                  <label><span>Introducción ES (opcional)</span><textarea rows="3" maxlength="2000" formControlName="descriptionEs"></textarea></label>
+                  <label><span>Introducción EN (opcional)</span><textarea rows="3" maxlength="2000" formControlName="descriptionEn"></textarea></label>
+                </div>
+                <button type="submit" class="primary-button" [disabled]="pageForm.invalid || isSaving()">Guardar página</button>
+              </form>
+            }
+            @case ('section') {
+              <form class="form-stack" [formGroup]="sectionForm" (ngSubmit)="saveSection()">
+                <div class="form-grid">
+                  <label><span>Nombre ES</span><input maxlength="180" formControlName="titleEs" /></label>
+                  <label><span>Nombre EN</span><input maxlength="180" formControlName="titleEn" /></label>
+                  <label><span>Encabezado ES</span><input maxlength="180" formControlName="headingEs" /></label>
+                  <label><span>Encabezado EN</span><input maxlength="180" formControlName="headingEn" /></label>
+                </div>
+                <label><span>Orden en la página</span><input formControlName="order" type="number" min="0" step="1" /></label>
+                @if (editingFixedCv()) {
+                  <label><span>Empresas abiertas automáticamente en el CV</span>
+                    <input type="number" min="0" step="1" formControlName="openCompanyCount" />
+                  </label>
+                } @else {
+                  <div class="form-grid">
+                    <label><span>Columna izquierda ES (opcional)</span><textarea rows="3" maxlength="2000" formControlName="sidebarEs"></textarea></label>
+                    <label><span>Columna izquierda EN (opcional)</span><textarea rows="3" maxlength="2000" formControlName="sidebarEn"></textarea></label>
+                    <label><span>Pie de sección ES (opcional)</span><textarea rows="3" maxlength="2000" formControlName="footerEs"></textarea></label>
+                    <label><span>Pie de sección EN (opcional)</span><textarea rows="3" maxlength="2000" formControlName="footerEn"></textarea></label>
+                  </div>
+                  <label class="check-row"><input type="checkbox" formControlName="isPublished" /> Visible en el sitio</label>
+                  <p class="muted">Para mostrar la sección, publica al menos una ficha en el idioma correspondiente.</p>
+                }
+                <button type="submit" class="primary-button" [disabled]="sectionForm.invalid || isSaving()">Guardar sección</button>
+              </form>
+            }
+              @case ('company') {
+                <form class="form-stack" [formGroup]="companyForm" (ngSubmit)="saveCompany()">
+                  <label><span>Nombre</span><input maxlength="180" formControlName="name" /></label>
+                  <label><span>URL del logo</span><input type="url" formControlName="logoUrl" /></label>
+                  <div class="form-grid">
+                    <label><span>Sitio web ES</span><input type="url" formControlName="websiteEs" /></label>
+                    <label><span>Sitio web EN</span><input type="url" formControlName="websiteEn" /></label>
+                  </div>
+                  <button type="submit" class="primary-button" [disabled]="companyForm.invalid || isSaving()">Guardar empresa</button>
+                </form>
+              }
+              @case ('position') {
+                <form class="form-stack" [formGroup]="positionForm" (ngSubmit)="savePosition()">
+                  <label><span>Título · {{ locale().toUpperCase() }}</span><input maxlength="180" formControlName="title" /></label>
+                  <label><span>Descripción</span><textarea rows="4" formControlName="description"></textarea></label>
+                  <label><span>Tecnologías separadas por coma</span><input formControlName="tags" /></label>
+                  <div class="form-grid">
+                    <label><span>Año inicial</span><input type="number" formControlName="startYear" /></label>
+                    <label><span>Año final (vacío si sigue activo)</span><input type="number" formControlName="endYear" /></label>
+                    <label><span>Apertura inicial</span>
+                      <select formControlName="expandByDefault">
+                        <option [ngValue]="null">Automática</option>
+                        <option [ngValue]="true">Abierto</option>
+                        <option [ngValue]="false">Cerrado</option>
+                      </select>
+                    </label>
+                    <label><span>Prioridad de puesto paralelo</span><input type="number" min="1" formControlName="parallelOrder" /></label>
+                  </div>
+                  <label class="check-row"><input type="checkbox" formControlName="featured" /> Destacado</label>
+                  <label class="check-row"><input type="checkbox" formControlName="isPublished" /> Publicado en {{ locale().toUpperCase() }}</label>
+                  <button type="submit" class="primary-button" [disabled]="positionForm.invalid || isSaving()">Guardar puesto</button>
+                </form>
+              }
+              @case ('project') {
+                <form class="form-stack" [formGroup]="projectForm" (ngSubmit)="saveProject()">
+                  <div class="form-grid">
+                    <label><span>Título · {{ locale().toUpperCase() }}</span><input maxlength="180" formControlName="title" /></label>
+                    <label><span>Categoría</span><input maxlength="180" formControlName="category" /></label>
+                  </div>
+                  <label><span>Descripción</span><textarea rows="4" formControlName="description"></textarea></label>
+                  <label><span>Tecnologías separadas por coma</span><input formControlName="tags" /></label>
+                  <div class="form-grid">
+                    <label><span>URL del logo</span><input type="url" formControlName="logoUrl" /></label>
+                    <label><span>URL del proyecto</span><input type="url" formControlName="url" /></label>
+                  </div>
+                  <label class="check-row"><input type="checkbox" formControlName="isPublished" /> Publicado en {{ locale().toUpperCase() }}</label>
+                  <button type="submit" class="primary-button" [disabled]="projectForm.invalid || isSaving()">Guardar proyecto</button>
+                </form>
+
+                @if (editingId()) {
+                  <form class="form-stack editor-extra" [formGroup]="appearanceForm" (ngSubmit)="saveAppearance()">
+                    <h3>Apariencia de la ficha</h3>
+                    <div class="form-grid">
+                      <label><span>Color de acento</span><input type="color" formControlName="accent" /></label>
+                      <label><span>Tinte del fondo</span><input type="color" formControlName="tint" /></label>
+                    </div>
+                    <div class="appearance-previews" aria-label="Vista previa de colores"
+                      [style.--sample-accent]="appearanceForm.controls.accent.value"
+                      [style.--sample-tint]="appearanceForm.controls.tint.value">
+                      @for (sample of ['Claro', 'Oscuro']; track sample) {
+                        <div class="appearance-preview" [class.appearance-preview--dark]="sample === 'Oscuro'"
+                          [class.appearance-preview--custom]="savedProjectAppearance() || appearanceForm.dirty">
+                          <span class="appearance-preview__label">{{ sample }}</span>
+                          <strong>{{ projectForm.controls.title.value }}</strong>
+                          <span>{{ projectForm.controls.category.value }}</span>
+                        </div>
+                      }
+                    </div>
+                    <div class="direct-actions">
+                      <button type="submit" class="primary-button" [disabled]="appearanceForm.invalid || isSaving()">Guardar apariencia</button>
+                      <button type="button" class="admin-button" (click)="restoreAppearance()"
+                        [disabled]="!savedProjectAppearance() || isSaving()">Restaurar estilo original</button>
+                    </div>
+                  </form>
+                  <form class="form-stack editor-extra" (submit)="$event.preventDefault(); moveProject()">
+                    <h3>Mover proyecto</h3>
+                    <label><span>Sección de destino</span>
+                      <select [formControl]="destination">
+                        @for (target of destinations(); track target._id) {
+                          <option [value]="target._id">{{ pageTitle(target.pageId) }} · {{ target.title[locale()] }}</option>
+                        }
+                      </select>
+                    </label>
+                    <button type="submit" class="admin-button" [disabled]="isSaving() || destination.value === sectionId()">Mover proyecto</button>
+                  </form>
+                }
+              }
+            }
+          </section>
+        }
+      </div>
+    }
+  </main>
+</div>

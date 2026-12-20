@@ -1,0 +1,119 @@
+.admin-stage, .local-login {
+  color-scheme: light;
+  --bg: #f5f4f1;
+  --surface: rgb(255 255 255 / .88);
+  --surface-strong: #eeefec;
+  --ink: #111111;
+  --muted: #535650;
+  --line: rgb(0 0 0 / .14);
+  --accent: #009ca1;
+  --accent-dark: #006d71;
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  --olive: #66785c;
+  --olive-label: #526348;
+  --danger: #a82720;
+  --field-bg: #fcfcfa;
+  --editor-bg: #fafaf8;
+  --workspace-bg: #f9f8f6;
+  --card-bg: linear-gradient(135deg, rgb(255 255 255 / .94), rgb(240 248 245 / .96));
+  --display-font: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --body-font: 'Inter', 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-family: var(--body-font);
+}
+
+.admin-stage[data-admin-theme="dark"], .local-login[data-admin-theme="dark"] {
+  color-scheme: dark;
+  --bg: #050505;
+  --surface: rgb(255 255 255 / .03);
+  --surface-strong: #191a19;
+  --ink: #f5f5f5;
+  --muted: #ababab;
+  --line: rgb(255 255 255 / .12);
+  --accent: #00c2c7;
+  --accent-dark: #55e0e2;
+  --olive: #5f6f52;
+  --olive-label: #a5b893;
+  --danger: #ffaca4;
+  --field-bg: #111312;
+  --editor-bg: #101313;
+  --workspace-bg: #0a0c0c;
+  --card-bg: linear-gradient(135deg, rgb(255 255 255 / .02), rgb(0 194 199 / .04));
+}
+
+.admin-stage .primary-button, .local-login .primary-button {
+  background: var(--accent-dark);
+  color: #fff;
+  font-weight: 720;
+}
+
+.admin-stage[data-admin-theme="dark"] .primary-button, .local-login[data-admin-theme="dark"] .primary-button {
+  background: var(--accent);
+  color: #081112;
+}
+
+.admin-stage .primary-button:not(:disabled):hover, .local-login .primary-button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 72%, var(--accent-dark));
+}
+
+.admin-stage button:disabled, .local-login button:disabled { cursor: default; opacity: .55; }
+.admin-stage :where(button, a, input, textarea, select, summary):focus-visible,
+.local-login :where(button, a, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.admin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  min-height: 42px;
+  max-width: 100%;
+  padding: .55rem .85rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: .4rem;
+  font-family: var(--display-font);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.admin-button:not(:disabled):hover { background: var(--accent-soft); border-color: var(--accent); }
+.admin-stage :where(button, a), .local-login :where(button, a) {
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-stage :where(button, a), .local-login :where(button, a) { transition: none; }
+}
+
+.local-login {
+  padding: clamp(16px, 4vw, 60px);
+  background: radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 60%), var(--bg);
+}
+.local-login .login-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  width: min(100%, 450px);
+  min-height: unset;
+  padding: clamp(20px, 5vw, 34px);
+  border-radius: 16px;
+  background: var(--editor-bg);
+  box-shadow: 0 24px 70px rgb(0 0 0 / .16);
+}
+.local-login .login-intro { min-width: 0; }
+.local-login .login-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px; }
+.local-login .login-brand { margin: 0; font: 650 1rem var(--display-font); color: var(--accent-dark); }
+.local-login .login-intro h1 {
+  margin-top: 18px;
+  font: 650 clamp(1.65rem, 4.5vw, 2.35rem)/1.1 var(--display-font);
+  letter-spacing: -.04em;
+}
+.local-login .login-intro .muted { margin-top: 8px; }
+.local-login label span { color: var(--ink); }
+.local-login input { background: var(--field-bg); }
+.local-login .form-error { margin: 0; color: var(--danger); }
+
+.profile-admin .sidebar { background: var(--editor-bg); color: var(--ink); border-inline-end: 1px solid var(--line); }
+.profile-admin .brand small, .profile-admin .nav-list button, .profile-admin .sidebar .ghost-button { color: var(--ink); }
+.profile-admin :where(input, textarea, .content-row) { background: var(--field-bg); }

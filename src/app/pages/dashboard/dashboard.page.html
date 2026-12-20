@@ -1,20 +1,27 @@
-<main class="admin-layout">
+<main class="admin-layout" [class.admin-stage]="profileOnly" [class.profile-admin]="profileOnly" [attr.data-admin-theme]="profileOnly ? theme.value() : null">
   <aside class="sidebar">
     <div class="brand">
       <span class="brand-mark">XC</span>
       <div>
         <strong>Portfolio Admin</strong>
-        <small>V2.2 content workspace</small>
+        <small>{{ profileOnly ? 'About y Contacto' : 'V2.2 content workspace' }}</small>
       </div>
     </div>
 
     <nav class="nav-list" aria-label="Admin sections">
-      <button [class.active]="activeSection() === 'overview'" (click)="setSection('overview')">Resumen</button>
+      @if (profileOnly) {
+        <a class="admin-button" routerLink="/">Volver al portafolio</a>
+      } @else {
+        <button [class.active]="activeSection() === 'overview'" (click)="setSection('overview')">Resumen</button>
+      <button [class.active]="activeSection() === 'portfolio-sections'" (click)="setSection('portfolio-sections')">Secciones</button>
       <button [class.active]="activeSection() === 'experiences'" (click)="setSection('experiences')">Experiencias</button>
-      <button [class.active]="activeSection() === 'projects'" (click)="setSection('projects')">Proyectos</button>
+        <button [class.active]="activeSection() === 'projects'" (click)="setSection('projects')">Proyectos</button>
+      }
       <button [class.active]="activeSection() === 'about'" (click)="setSection('about')">About</button>
-      <button [class.active]="activeSection() === 'social'" (click)="setSection('social')">Social</button>
-      <button [class.active]="activeSection() === 'settings'" (click)="setSection('settings')">API</button>
+      <button [class.active]="activeSection() === 'social'" (click)="setSection('social')">Enlaces de contacto</button>
+      @if (!profileOnly) {
+        <button [class.active]="activeSection() === 'settings'" (click)="setSection('settings')">API</button>
+      }
     </nav>
 
     <button class="ghost-button" type="button" (click)="logout()">Salir</button>
@@ -24,7 +31,7 @@
     <header class="topbar">
       <div>
         <p class="eyebrow">Dashboard</p>
-        <h1>Administrador de contenido</h1>
+        <h1>{{ profileOnly ? 'About y Contacto' : 'Administrador de contenido' }}</h1>
       </div>
 
       <div class="segmented">
@@ -63,6 +70,58 @@
       </section>
     }
 
+    @if (activeSection() === 'portfolio-sections') {
+      @if (!store.sectionsAvailable()) {
+        <section class="panel">
+          <p role="status">Las secciones estarán disponibles cuando el Admin se conecte a la API actualizada.</p>
+        </section>
+      } @else {
+        <section class="section-toolbar">
+          <div class="segmented">
+            <button type="button" [class.active]="sectionPage() === 'professional'"
+              (click)="setSectionPage('professional')">Portafolio profesional</button>
+            <button type="button" [class.active]="sectionPage() === 'personal'"
+              (click)="setSectionPage('personal')">Portafolio personal</button>
+          </div>
+        </section>
+
+        <section class="editor-grid">
+          <form class="panel form-stack" [formGroup]="sectionForm" (ngSubmit)="savePortfolioSection()">
+            <div class="panel-header">
+              <div><h2>{{ editingPortfolioSection() ? 'Editar sección' : 'Nueva sección de proyectos' }}</h2></div>
+            </div>
+            <div class="form-grid">
+              <label><span>Nombre en español</span><input formControlName="titleEs" maxlength="180" /></label>
+              <label><span>Nombre en inglés</span><input formControlName="titleEn" maxlength="180" /></label>
+              <label><span>Encabezado en español (opcional)</span><input formControlName="headingEs" maxlength="180" /></label>
+              <label><span>Encabezado en inglés (opcional)</span><input formControlName="headingEn" maxlength="180" /></label>
+              <label><span>Orden en la página</span><input formControlName="order" type="number" min="0" step="1" /></label>
+            </div>
+            <label class="check-row"><input formControlName="isPublished" type="checkbox" /> Visible en el sitio</label>
+            <div class="action-row">
+              <button class="primary-button" type="submit" [disabled]="savingPortfolioSection()">Guardar</button>
+              <button class="ghost-button" type="button" (click)="clearPortfolioSection()">Nueva sección</button>
+            </div>
+          </form>
+
+          <section class="panel list-panel">
+            @for (section of portfolioSections(); track section.key) {
+              <article class="content-row">
+                <div>
+                  <strong>{{ section.title[activeLocale()] }}</strong>
+                  <span>{{ section.kind === 'experience' ? 'Árbol del CV' : 'Proyectos' }} · {{ section.order }}</span>
+                  <small>{{ section.isPublished ? 'Visible' : 'Oculta' }}</small>
+                </div>
+                <div class="row-actions">
+                  <button type="button" (click)="editPortfolioSection(section)">Editar</button>
+                </div>
+              </article>
+            }
+          </section>
+        </section>
+      }
+    }
+
     @if (activeSection() === 'experiences') {
       <section class="editor-grid">
         <form class="panel form-stack" [formGroup]="experienceForm" (ngSubmit)="saveExperience()">
@@ -84,6 +143,28 @@
           <div class="form-grid">
             <label><span>Logo URL</span><input formControlName="logoUrl" /></label>
             <label><span>Empresa URL</span><input formControlName="companyUrl" /></label>
+          </div>
+          <div class="form-grid">
+            <label>
+              <span>Detalle al cargar el CV</span>
+              <select formControlName="expandByDefault">
+                <option [ngValue]="null">Automático</option>
+                <option [ngValue]="true">Abierto</option>
+                <option [ngValue]="false">Cerrado</option>
+              </select>
+            </label>
+            <label>
+              <span>Estilo en el CV</span>
+              <select formControlName="featured">
+                <option [ngValue]="null">Automático</option>
+                <option [ngValue]="true">Destacado</option>
+                <option [ngValue]="false">Normal</option>
+              </select>
+            </label>
+            <label>
+              <span>Prioridad entre puestos paralelos</span>
+              <input type="number" min="1" step="1" formControlName="parallelOrder" placeholder="Automática" />
+            </label>
           </div>
           <label class="check-row"><input formControlName="isPublished" type="checkbox" /> Publicado</label>
 
@@ -132,6 +213,19 @@
           <div class="form-grid">
             <label><span>Titulo</span><input formControlName="title" /></label>
             <label><span>Categoria</span><input formControlName="category" /></label>
+            @if (store.sectionsAvailable()) {
+              <label>
+                <span>Sección del portafolio</span>
+                <select formControlName="sectionKey">
+                  <option [ngValue]="null">Sección predeterminada</option>
+                  @for (section of projectSections(); track section.key) {
+                    <option [ngValue]="section.key">
+                      {{ section.title[activeLocale()] }}{{ section.isPublished ? '' : ' (oculta)' }}
+                    </option>
+                  }
+                </select>
+              </label>
+            }
             <label><span>Orden</span><input formControlName="order" type="number" /></label>
           </div>
           <label><span>Descripcion</span><textarea formControlName="description" rows="5"></textarea></label>

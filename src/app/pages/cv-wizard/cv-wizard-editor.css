@@ -1,0 +1,24 @@
+.company-bar { align-items: end; margin-bottom: 14px; }
+.company-bar label, .parallel-row-top strong { flex: 1 1 120px; }
+.role-list { display: grid; gap: 8px; margin: 14px 0; }
+.role-editor, .parallel-editor-row { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.role-editor > summary { cursor: pointer; font-weight: 650; }
+.role-editor summary span { color: var(--muted); font-weight: 400; font-size: .82rem; }
+.role-editor[open] .field-grid, .parallel-editor-row .field-grid { margin-top: 10px; }
+.highlights { margin: 18px 0; border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.highlights legend { font-weight: 650; font-size: .87rem; }
+.editor .checkbox { display: flex; align-items: flex-start; padding: 5px 0; }
+.checkbox input { accent-color: var(--accent); }
+.checkbox small { display: block; color: var(--muted); font-weight: 400; }
+.section-top { justify-content: space-between; }
+.parallel-editor .hint { margin: 7px 0 12px; }
+.parallel-editor-row { margin-top: 8px; }
+.parallel-editor-row.drop-target { border-color: var(--accent); background: var(--accent-soft); }
+.drag-handle { cursor: grab; padding: 3px 5px; font-size: 1.35rem; color: var(--accent-dark); }
+.reorder { display: flex; gap: 5px; }
+.reorder button { padding: 6px 10px; }
+.review { margin: 0; }
+.review div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.review dt { color: var(--muted); }
+.review dd { margin: 0; text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+.review-problems { margin-top: 18px; color: #88541b; }

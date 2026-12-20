@@ -1,0 +1,13 @@
+.direct-editor { scroll-margin-block-start: 12px; }
+.direct-editor .card-header h2 { margin: 0; font: 650 1.35rem var(--display-font); }
+.direct-editor .card-header h2:focus { outline: none; }
+.direct-editor .form-stack > button { justify-self: start; }
+.direct-editor label span { color: var(--ink); }
+.direct-editor :where(input:not([type="checkbox"]), select, textarea) { background: var(--field-bg); }
+.direct-editor input[type="checkbox"] { accent-color: var(--accent); }
+.direct-editor input[type="color"] { min-height: 42px; padding: .25rem; }
+.editor-extra { margin-block-start: 18px; padding-block-start: 16px; border-block-start: 1px solid var(--line); }
+.editor-extra h3 { margin: 0; font: 650 1.1rem var(--display-font); }
+@media (max-width: 550px) {
+  .direct-editor .form-grid { grid-template-columns: minmax(0, 1fr); }
+}

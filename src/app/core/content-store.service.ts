@@ -1,9 +1,9 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_BASE_URL } from './api.config';
 import { AuthService } from './auth.service';
-import { AboutSection, AdminStats, Experience, Locale, Project, ProjectType, SocialLink } from './portfolio.models';
+import { AboutSection, AdminStats, Experience, Locale, PortfolioSection, Project, ProjectType, SocialLink } from './portfolio.models';
 
 interface ApiDocument {
   _id?: string;
@@ -25,6 +25,9 @@ export class ContentStoreService {
   private readonly projectsState = signal<Project[]>([]);
   private readonly aboutState = signal<AboutSection[]>([]);
   private readonly socialState = signal<SocialLink[]>([]);
+  private readonly sectionsState = signal<PortfolioSection[]>([]);
+  readonly sections = computed(() => this.sort(this.sectionsState()));
+  readonly sectionsAvailable = signal(false);
   private readonly statsState = signal<AdminStats | null>(null);
   private aboutDocuments = new Map<Locale, AboutApiDocument>();
 
@@ -44,11 +47,37 @@ export class ContentStoreService {
     await Promise.all([
       this.loadExperiences(),
       this.loadProjects(),
+      this.loadPortfolioSections(),
       this.loadSocial(),
       this.loadAbout('es'),
       this.loadAbout('en'),
       this.loadStats(),
     ]);
+  }
+
+  async loadPortfolioSections(): Promise<void> {
+    try {
+      const sections = await firstValueFrom(this.http.get<PortfolioSection[]>(
+        `${API_BASE_URL}/admin/portfolio/sections`, this.options(),
+      ));
+      this.sectionsState.set(sections);
+      this.sectionsAvailable.set(true);
+    } catch (error) {
+      if (!(error instanceof HttpErrorResponse) || error.status !== 404) throw error;
+      this.sectionsAvailable.set(false);
+      this.sectionsState.set([]);
+    }
+  }
+
+  async savePortfolioSection(
+    key: string | null,
+    input: Omit<PortfolioSection, 'key' | 'kind'>,
+  ): Promise<void> {
+    const base = `${API_BASE_URL}/admin/portfolio/sections`;
+    const saved = await firstValueFrom(key
+      ? this.http.put<PortfolioSection>(`${base}/${encodeURIComponent(key)}`, input, this.options())
+      : this.http.post<PortfolioSection>(base, input, this.options()));
+    this.sectionsState.update((sections) => [...sections.filter((section) => section.key !== saved.key), saved]);
   }
 
   async loadStats(): Promise<void> {

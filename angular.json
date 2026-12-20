@@ -29,6 +29,9 @@
             ]
           },
           "configurations": {
+            "localPortfolio": {
+              "fileReplacements": [{"replace": "src/app/core/api.config.ts", "with": "src/app/core/api.config.local-portfolio.ts"}]
+            },
             "production": {
               "budgets": [
                 {

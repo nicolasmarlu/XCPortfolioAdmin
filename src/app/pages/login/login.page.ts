@@ -3,6 +3,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { ToastService } from '../../core/toast.service';
+import { LOCAL_PORTFOLIO } from '../../core/api.config';
+import { LocalAdminTheme } from '../../core/local-admin-theme';
 
 @Component({
   selector: 'app-login-page',
@@ -15,9 +17,11 @@ export class LoginPage {
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
 
+  readonly localPortfolio = LOCAL_PORTFOLIO;
+  readonly theme = inject(LocalAdminTheme);
   readonly error = signal('');
   readonly form = this.fb.nonNullable.group({
-    email: ['nicolasmarluti18pro@outlook.com', [Validators.required, Validators.email]],
+    email: [LOCAL_PORTFOLIO ? 'admin@portfolio.test' : 'nicolasmarluti18pro@outlook.com', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
 
@@ -31,11 +35,11 @@ export class LoginPage {
 
     try {
       await this.auth.login(email, password);
-      this.toast.success('Sesion iniciada.');
+      if (!this.localPortfolio) this.toast.success('Sesion iniciada.');
       this.router.navigateByUrl('/');
     } catch {
-      this.error.set('Credenciales invalidas.');
-      this.toast.error('No se pudo iniciar sesion.');
+      this.error.set(this.localPortfolio ? 'El correo o la contraseña no coinciden.' : 'Credenciales invalidas.');
+      if (!this.localPortfolio) this.toast.error('No se pudo iniciar sesion.');
     }
   }
 }

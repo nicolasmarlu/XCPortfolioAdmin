@@ -1,6 +1,16 @@
 export type Locale = 'es' | 'en';
 export type ProjectType = 'professional' | 'personal';
-export type AdminSection = 'overview' | 'experiences' | 'projects' | 'about' | 'social' | 'settings';
+export interface PortfolioSection {
+  key: string;
+  page: ProjectType;
+  kind: 'experience' | 'projects';
+  title: Record<Locale, string>;
+  heading: Record<Locale, string>;
+  order: number;
+  isPublished: boolean;
+}
+
+export type AdminSection = 'portfolio-sections' | 'overview' | 'experiences' | 'projects' | 'about' | 'social' | 'settings';
 
 export interface Experience {
   id: string;
@@ -12,6 +22,9 @@ export interface Experience {
   tags: string[];
   logoUrl: string;
   companyUrl: string;
+  expandByDefault?: boolean | null;
+  featured?: boolean | null;
+  parallelOrder?: number | null;
   order: number;
   isPublished: boolean;
 }
@@ -19,6 +32,7 @@ export interface Experience {
 export interface Project {
   id: string;
   type: ProjectType;
+  sectionKey?: string | null;
   locale: Locale;
   category: string;
   title: string;

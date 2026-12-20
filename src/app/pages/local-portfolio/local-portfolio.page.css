@@ -1,0 +1,24 @@
+.direct-main { min-width: 0; padding: clamp(14px, 3vw, 35px); }
+.direct-header, .direct-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.direct-header h1 {
+  margin: 0;
+  font: 650 clamp(1.65rem, 3.5vw, 2.65rem)/1.12 var(--display-font);
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+}
+.direct-actions, .admin-actions, .direct-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.direct-toolbar { margin-block: 16px; padding-block-end: 13px; border-block-end: 1px solid var(--line); }
+.direct-content, .direct-list { display: grid; gap: 13px; min-width: 0; }
+.direct-content { grid-template-columns: minmax(0, 760px); align-items: start; }
+.direct-content--editing { grid-template-columns: minmax(260px, .9fr) minmax(320px, 1.1fr); }
+.direct-list .positions-panel { scroll-margin-block-start: 12px; }
+@media (max-width: 1010px) {
+  .direct-content--editing { grid-template-columns: minmax(0, 1fr); }
+  .direct-editor { grid-row: 1; }
+}

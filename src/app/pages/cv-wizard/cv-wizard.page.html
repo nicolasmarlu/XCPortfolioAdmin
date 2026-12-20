@@ -1,0 +1,262 @@
+<main class="wizard">
+  <header class="wizard-header">
+    <a class="back-link" routerLink="/">← Volver al Admin</a>
+    <h1>Configura tu CV</h1>
+    <p>Prueba con TekProvider y mira cómo toma forma tu experiencia. El borrador se guarda en este navegador.</p>
+  </header>
+
+  @if (loading()) {
+    <p class="message" role="status">Cargando el ejemplo de TekProvider…</p>
+  }
+  @if (error()) {
+    <p class="message error" role="alert">{{ error() }}</p>
+  }
+  @if (notice()) {
+    <p class="message" role="status">{{ notice() }}</p>
+  }
+
+  @if (draft(); as cv) {
+    <nav class="steps" aria-label="Pasos del asistente">
+      @for (label of steps; track label; let i = $index) {
+        <button type="button" [attr.aria-current]="step() === i ? 'step' : null" (click)="goToStep(i)">
+          <span>{{ i + 1 }}</span>{{ label }}
+        </button>
+      }
+    </nav>
+
+    <button type="button" class="jump-link" (click)="jumpTo('cv-preview-title')">Ir a la vista previa ↓</button>
+    <div class="workspace-grid">
+      <section class="editor" aria-labelledby="cv-step-title">
+        @switch (step()) {
+          @case (0) {
+            <h2 id="cv-step-title" tabindex="-1">Dale nombre a tu CV</h2>
+            <p class="hint">El nombre aparece en la pestaña. El título va arriba del árbol.</p>
+            <div class="field-grid">
+              <label>Nombre de la sección ES
+                <input type="text" maxlength="80" [ngModel]="cv.name.es" (ngModelChange)="updateHeading('name', 'es', $event)">
+              </label>
+              <label>Nombre de la sección EN
+                <input type="text" maxlength="80" [ngModel]="cv.name.en" (ngModelChange)="updateHeading('name', 'en', $event)">
+              </label>
+              <label>Título ES
+                <input type="text" maxlength="120" [ngModel]="cv.heading.es" (ngModelChange)="updateHeading('heading', 'es', $event)">
+              </label>
+              <label>Título EN
+                <input type="text" maxlength="120" [ngModel]="cv.heading.en" (ngModelChange)="updateHeading('heading', 'en', $event)">
+              </label>
+            </div>
+          }
+          @case (1) {
+            <h2 id="cv-step-title" tabindex="-1">Organiza tu trayectoria</h2>
+            <p class="hint">Agrupa tus puestos por empresa. Las fechas ordenan los puestos en la vista previa.</p>
+            <div class="company-bar">
+              <label>Empresa
+                <select [ngModel]="selectedCompany()?.id" (ngModelChange)="companyId.set($event)">
+                  @for (company of cv.companies; track company.id) {
+                    <option [value]="company.id">{{ company.name || 'Nueva empresa' }}</option>
+                  }
+                </select>
+              </label>
+              <button type="button" class="secondary" (click)="addCompany()">+ Empresa</button>
+            </div>
+            @if (selectedCompany(); as company) {
+              <label>Nombre de la empresa
+                <input type="text" maxlength="100" [ngModel]="company.name" (ngModelChange)="renameCompany(company.id, $event)">
+              </label>
+              <div class="role-list">
+                @for (role of company.roles; track role.id) {
+                  <details class="role-editor" [open]="$first">
+                    <summary>{{ role.title.es || 'Nuevo puesto' }} <span>{{ role.start }}–{{ role.end ?? 'Actualidad' }}</span></summary>
+                    <div class="field-grid">
+                      <label>Puesto ES
+                        <input maxlength="120" [ngModel]="role.title.es"
+                          (ngModelChange)="editRole(company.id, role.id, { title: { es: $event, en: role.title.en } })">
+                      </label>
+                      <label>Puesto EN
+                        <input maxlength="120" [ngModel]="role.title.en"
+                          (ngModelChange)="editRole(company.id, role.id, { title: { es: role.title.es, en: $event } })">
+                      </label>
+                      <label>Año inicial
+                        <input type="number" min="1900" max="2100" [ngModel]="role.start"
+                          (ngModelChange)="editRole(company.id, role.id, { start: $event })">
+                      </label>
+                      <label>Año final
+                        <input type="number" min="1900" max="2100" placeholder="Actualidad" [ngModel]="role.end"
+                          (ngModelChange)="editRole(company.id, role.id, { end: $event })">
+                      </label>
+                    </div>
+                  </details>
+                }
+              </div>
+              <button type="button" class="secondary" (click)="addRole(company.id)">+ Puesto</button>
+            }
+          }
+          @case (2) {
+            <h2 id="cv-step-title" tabindex="-1">Personaliza el árbol</h2>
+            <p class="hint">Destaca los puestos que quieres que se lean primero y prueba cómo encajan trabajos simultáneos.</p>
+            <label>Empresas recientes abiertas automáticamente
+              <input class="count-input" type="number" min="0" step="1" [ngModel]="cv.recent" (ngModelChange)="updateRecent($event)">
+            </label>
+            <fieldset class="highlights">
+              <legend>Puestos destacados</legend>
+              @for (company of cv.companies; track company.id) {
+                @for (role of company.roles; track role.id) {
+                  <label class="checkbox">
+                    <input type="checkbox" [ngModel]="role.featured" (ngModelChange)="editRole(company.id, role.id, { featured: $event })">
+                    <span>{{ role.title.es || 'Nuevo puesto' }}<small>{{ company.name || 'Nueva empresa' }}</small></span>
+                  </label>
+                }
+              }
+            </fieldset>
+
+            <section class="parallel-editor" aria-labelledby="parallel-title">
+              <div class="section-top">
+                <h3 id="parallel-title">Trabajos paralelos</h3>
+                @if (!cv.parallel.length) {
+                  <button type="button" class="secondary" (click)="addParallelExample()">Cargar ejemplos</button>
+                }
+              </div>
+              <p class="hint">Arrastra para cambiar la prioridad o usa las flechas. Las barras recorren los años que duró cada trabajo.</p>
+              @for (role of cv.parallel; track role.id; let i = $index) {
+                <div class="parallel-editor-row" [class.drop-target]="dropTarget() === role.id && dragging() !== role.id"
+                  (dragover)="allowDrop($event, role.id)" (drop)="drop($event, i)">
+                  <div class="parallel-row-top">
+                    <span class="drag-handle" draggable="true" aria-hidden="true"
+                      (dragstart)="startDrag($event, role.id)" (dragend)="endDrag()">⠿</span>
+                    <strong>{{ role.title }}</strong>
+                    <div class="reorder">
+                      <button type="button" class="secondary" [disabled]="i === 0" [attr.aria-label]="'Subir ' + role.title"
+                        (click)="moveParallel(role.id, i - 1)">↑</button>
+                      <button type="button" class="secondary" [disabled]="$last" [attr.aria-label]="'Bajar ' + role.title"
+                        (click)="moveParallel(role.id, i + 1)">↓</button>
+                    </div>
+                  </div>
+                  <div class="field-grid">
+                    <label>Desde
+                      <input type="number" min="1900" max="2100" [ngModel]="role.start"
+                        (ngModelChange)="editParallel(role.id, { start: $event })">
+                    </label>
+                    <label>Hasta
+                      <input type="number" min="1900" max="2100" [ngModel]="role.end"
+                        (ngModelChange)="editParallel(role.id, { end: $event })">
+                    </label>
+                  </div>
+                </div>
+              }
+            </section>
+          }
+          @case (3) {
+            <h2 id="cv-step-title" tabindex="-1">Revisa tu CV</h2>
+            <p class="hint">Cambia el idioma, el tema y el ancho de la vista previa. Puedes volver a cualquier paso antes de guardar.</p>
+            <dl class="review">
+              <div><dt>Sección</dt><dd>{{ cv.name.es || 'Sin nombre' }} / {{ cv.name.en || 'Sin nombre' }}</dd></div>
+              <div><dt>Empresas</dt><dd>{{ cv.companies.length }}</dd></div>
+              <div><dt>Empresas abiertas al entrar</dt><dd>{{ cv.recent ?? 'Pendiente' }}</dd></div>
+              <div><dt>Trabajos paralelos de ejemplo</dt><dd>{{ cv.parallel.length }}</dd></div>
+            </dl>
+            @if (problems().length) {
+              <div class="review-problems">
+                <h3>Pendientes del borrador</h3>
+                <ul>
+                  @for (problem of problems(); track problem) { <li>{{ problem }}</li> }
+                </ul>
+              </div>
+            }
+          }
+        }
+
+        <footer class="editor-actions">
+          @if (step() > 0) {
+            <button type="button" class="secondary" (click)="goToStep(step() - 1)">Atrás</button>
+          }
+          <button type="button" [class.primary]="step() === steps.length - 1" [class.secondary]="step() < steps.length - 1"
+            (click)="saveDraft()">Guardar borrador</button>
+          @if (step() < steps.length - 1) {
+            <button type="button" class="primary" (click)="goToStep(step() + 1)">Siguiente →</button>
+          }
+        </footer>
+        @if (dirty()) {
+          <p class="draft-label">Cambios del borrador sin guardar</p>
+        }
+      </section>
+
+      <section class="preview" aria-labelledby="cv-preview-title">
+        <div class="preview-header">
+          <h2 id="cv-preview-title" tabindex="-1">Vista previa</h2>
+          <button type="button" class="jump-link" (click)="jumpTo('cv-step-title')">Volver al paso ↑</button>
+          <div class="preview-controls">
+            <div class="toggle-group" role="group" aria-label="Idioma de la vista previa">
+              <button type="button" [attr.aria-pressed]="locale() === 'es'" (click)="locale.set('es')">ES</button>
+              <button type="button" [attr.aria-pressed]="locale() === 'en'" (click)="locale.set('en')">EN</button>
+            </div>
+            <div class="toggle-group" role="group" aria-label="Tema de la vista previa">
+              <button type="button" [attr.aria-pressed]="theme() === 'light'" (click)="theme.set('light')">Claro</button>
+              <button type="button" [attr.aria-pressed]="theme() === 'dark'" (click)="theme.set('dark')">Oscuro</button>
+            </div>
+            <div class="toggle-group" role="group" aria-label="Ancho de la vista previa">
+              <button type="button" [attr.aria-pressed]="device() === 'desktop'" (click)="device.set('desktop')">Escritorio</button>
+              <button type="button" [attr.aria-pressed]="device() === 'mobile'" (click)="device.set('mobile')">Móvil</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-frame" [class.preview-light]="theme() === 'light'" [class.preview-mobile]="device() === 'mobile'"
+          [attr.lang]="locale()">
+          <div class="preview-tabs">
+            <span>{{ cv.name[locale()] || (locale() === 'es' ? 'Curriculum' : 'Résumé') }}</span>
+            <span>{{ locale() === 'es' ? 'Proyectos independientes' : 'Independent Projects' }}</span>
+          </div>
+          <h3>{{ cv.heading[locale()] || (locale() === 'es' ? 'Experiencia profesional' : 'Professional Experience') }}</h3>
+          <ol class="career-tree">
+            @for (company of previewCompanies(); track company.id; let index = $index) {
+              <li class="career-company" [class.current-company]="index === 0">
+                <div class="company-heading">
+                  @if (company.logo && !brokenLogos().has(company.id)) {
+                    <img class="company-logo" [src]="company.logo" alt="" (error)="hideLogo(company.id)">
+                  } @else {
+                    <span class="company-logo" aria-hidden="true">{{ company.name.slice(0, 2).toUpperCase() || '–' }}</span>
+                  }
+                  <h4>{{ company.name || (locale() === 'es' ? 'Nueva empresa' : 'New company') }}</h4>
+                </div>
+                @for (role of company.roles; track role.id) {
+                  <details class="preview-role" [class.featured]="role.featured"
+                    [open]="role.featured || (role.open ?? index < (cv.recent ?? 0))">
+                    <summary>
+                      @if (role.featured) {
+                        <span class="medal" role="img" [attr.aria-label]="locale() === 'es' ? 'Destacado' : 'Featured'">🏅</span>
+                      }
+                      <strong>{{ role.title[locale()] || role.title.es || (locale() === 'es' ? 'Nuevo puesto' : 'New position') }}</strong>
+                      <small>{{ role.start }}–{{ role.end ?? (locale() === 'es' ? 'Actualidad' : 'Present') }}</small>
+                    </summary>
+                    <p>{{ role.description[locale()] || role.description.es || (locale() === 'es' ? 'Descripción del puesto' : 'Position description') }}</p>
+                  </details>
+                }
+              </li>
+            }
+          </ol>
+
+          @if (timeline().parallel.length) {
+            <section class="parallel-preview">
+              <h4>{{ locale() === 'es' ? 'Trabajos paralelos' : 'Concurrent work' }}</h4>
+              <div class="year-scale" aria-hidden="true">
+                @for (tick of timeline().ticks; track tick.year) { <span [style.--tick.%]="tick.percent">{{ tick.year }}</span> }
+              </div>
+              <ol class="timeline-bars">
+                @for (role of timeline().parallel; track role.id) {
+                  <li>
+                    <div><strong>{{ role.title }}</strong><small>{{ role.start }}–{{ role.end }}</small></div>
+                    <span class="bar-track" aria-hidden="true">
+                      <span class="bar" [style.left.%]="role.left" [style.width.%]="role.width"></span>
+                    </span>
+                  </li>
+                }
+              </ol>
+            </section>
+          }
+        </div>
+      </section>
+    </div>
+  } @else if (!loading()) {
+    <button type="button" class="primary" (click)="loadExample()">Reintentar</button>
+  }
+</main>

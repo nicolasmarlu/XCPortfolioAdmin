@@ -1,26 +1,27 @@
-<main class="login-shell">
+<main class="login-shell local-login" [attr.data-admin-theme]="theme.value()">
   <section class="login-panel">
-    <div>
-      <p class="eyebrow">XC Portfolio Admin</p>
-      <h1>Contenido listo para editar</h1>
-      <p class="muted">
-        Admin V2 conectado a la API publicada con JWT y contenido editable desde MongoDB Atlas.
-      </p>
+    <div class="login-intro">
+      <div class="login-heading">
+        <p class="login-brand">XC Portfolio · Admin</p>
+        <button type="button" class="admin-button" (click)="theme.toggle()">{{ theme.value() === 'dark' ? '☀ Tema claro' : '☾ Tema oscuro' }}</button>
+      </div>
+      <h1>Inicia sesión</h1>
+      <p class="muted">{{ localPortfolio ? 'Accede al espacio de edición local.' : 'Accede al espacio de edición.' }}</p>
     </div>
 
     <form class="form-stack" [formGroup]="form" (ngSubmit)="submit()">
       <label>
-        <span>Email</span>
+        <span>Correo electrónico</span>
         <input formControlName="email" autocomplete="username" />
       </label>
 
       <label>
-        <span>Password</span>
+        <span>Contraseña</span>
         <input formControlName="password" type="password" autocomplete="current-password" />
       </label>
 
       @if (error()) {
-        <p class="form-error">{{ error() }}</p>
+        <p class="form-error" role="alert">{{ error() }}</p>
       }
 
       <button class="primary-button" type="submit">Entrar</button>

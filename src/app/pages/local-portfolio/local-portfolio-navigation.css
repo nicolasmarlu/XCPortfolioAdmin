@@ -1,0 +1,57 @@
+.direct-admin {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: 232px minmax(0, 1fr);
+  background: radial-gradient(ellipse at right bottom, color-mix(in srgb, var(--olive) 7%, transparent), transparent 35rem), var(--bg);
+}
+.direct-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-self: start;
+  position: sticky;
+  inset-block-start: 0;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow: auto;
+  padding: 22px 14px;
+  border-inline-end: 1px solid var(--line);
+  background: var(--editor-bg);
+}
+.direct-brand { display: grid; gap: 2px; padding-inline: 8px; }
+.direct-brand strong { font: 700 1.18rem var(--display-font); }
+.direct-brand span, .direct-pages h2 { font-size: .8rem; color: var(--muted); }
+.direct-pages { display: grid; gap: 5px; }
+.direct-pages h2 { margin: 0 8px 4px; }
+.direct-pages button, .direct-tabs button {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  padding: 7px 10px;
+  color: var(--ink);
+  background: var(--surface);
+  font: 600 .94rem var(--display-font);
+}
+.direct-pages button { text-align: start; overflow-wrap: anywhere; }
+.direct-pages button:hover, .direct-pages button[aria-current], .direct-tabs button:hover,
+.direct-tabs button[aria-current], .direct-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.direct-sidebar-actions { margin-block-start: auto; display: grid; gap: 7px; }
+@media (max-width: 760px) {
+  .direct-admin { grid-template-columns: minmax(0, 1fr); }
+  .direct-sidebar {
+    position: static;
+    min-height: unset;
+    max-height: unset;
+    gap: 9px;
+    padding: 12px 14px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--line);
+  }
+  .direct-pages { display: flex; flex-wrap: wrap; align-items: center; }
+  .direct-sidebar-actions { display: flex; flex-wrap: wrap; }
+}
+
+.profile-editor-link { justify-content: flex-start; }

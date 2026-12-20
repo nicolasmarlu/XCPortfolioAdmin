@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { API_BASE_URL } from './api.config';
+import { API_BASE_URL, LOCAL_PORTFOLIO } from './api.config';
 
-const TOKEN_KEY = 'xc-portfolio-admin-token';
+const TOKEN_KEY = LOCAL_PORTFOLIO ? 'xc-portfolio-local-admin-token' : 'xc-portfolio-admin-token';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
